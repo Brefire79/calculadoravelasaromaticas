@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Velas Aromáticas</title>
+    <!-- Tailwind CSS para Estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React e ReactDOM via CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel para processar JSX no navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        // Componente de Ícone Simples para Lucide
+        const Icon = ({ name, size = 24, className = "" }) => {
+            useEffect(() => {
+                lucide.createIcons();
+            }, []);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
+        };
+
+        const App = () => {
+            // Inicializamos com strings ou números para facilitar a edição
+            const [unit, setUnit] = useState('g');
+            const [volumePerCandle, setVolumePerCandle] = useState(100);
+            const [quantity, setQuantity] = useState(10);
+            const [fragrancePercent, setFragrancePercent] = useState(10);
+
+            const results = useMemo(() => {
+                // Convertemos para número apenas no cálculo, tratando campos vazios como 0
+                const vol = Number(volumePerCandle) || 0;
+                const qty = Number(quantity) || 0;
+                const perc = Number(fragrancePercent) || 0;
+
+                const totalMass = vol * qty;
+                const fragranceMass = totalMass * (perc / 100);
+                const waxMass = totalMass - fragranceMass;
+
+                return { totalMass, fragranceMass, waxMass };
+            }, [volumePerCandle, quantity, fragrancePercent]);
+
+            // Funções para lidar com a mudança permitindo apagar o conteúdo (campo vazio)
+            const handleInputChange = (setter, max = Infinity) => (e) => {
+                const val = e.target.value;
+                if (val === '') {
+                    setter(''); // Permite que o campo fique vazio para o usuário digitar
+                    return;
+                }
+                const num = Number(val);
+                if (!isNaN(num)) {
+                    setter(num > max ? max : num);
+                }
+            };
+
+            return (
+                <div className="min-h-screen p-4 md:p-8 flex items-center justify-center">
+                    <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+                        
+                        {/* Cabeçalho */}
+                        <div className="bg-indigo-600 p-6 text-white flex items-center justify-between">
+                            <div>
+                                <h1 className="text-2xl font-bold flex items-center gap-2">
+                                    <Icon name="beaker" />
+                                    Calculadora de Velas da Claudia
+                                </h1>
+                                <p className="text-indigo-100 text-sm mt-1">Motor Lógico de Produção Artesanal</p>
+                            </div>
+                            <Icon name="calculator" size={32} className="opacity-20" />
+                        </div>
+
+                        <div className="p-6 space-y-8">
+                            
+                            {/* Inputs Section */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-4">
+                                    <label className="block">
+                                        <span className="text-sm font-semibold text-slate-700 uppercase tracking-wider">Unidade de Medida</span>
+                                        <div className="mt-2 flex p-1 bg-slate-100 rounded-lg">
+                                            <button
+                                                onClick={() => setUnit('ml')}
+                                                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${unit === 'ml' ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-500'}`}
+                                            >
+                                                ml
+                                            </button>
+                                            <button
+                                                onClick={() => setUnit('g')}
+                                                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${unit === 'g' ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-500'}`}
+                                            >
+                                                gramas
+                                            </button>
+                                        </div>
+                                    </label>
+
+                                    <label className="block">
+                                        <span className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
+                                            {unit === 'ml' ? 'Volume' : 'Peso'} por Vela (50-200)
+                                        </span>
+                                        <input
+                                            type="number"
+                                            value={volumePerCandle}
+                                            onChange={handleInputChange(setVolumePerCandle, 200)}
+                                            placeholder="Ex: 100"
+                                            className="mt-2 block w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+                                        />
+                                    </label>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <label className="block">
+                                        <span className="text-sm font-semibold text-slate-700 uppercase tracking-wider">Quantidade de Velas</span>
+                                        <input
+                                            type="number"
+                                            value={quantity}
+                                            onChange={handleInputChange(setQuantity)}
+                                            placeholder="Ex: 10"
+                                            className="mt-2 block w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+                                        />
+                                    </label>
+
+                                    <label className="block">
+                                        <span className="text-sm font-semibold text-slate-700 uppercase tracking-wider">Percentual de Essência (%)</span>
+                                        <input
+                                            type="number"
+                                            value={fragrancePercent}
+                                            onChange={handleInputChange(setFragrancePercent)}
+                                            placeholder="Ex: 10"
+                                            className="mt-2 block w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+                                        />
+                                    </label>
+                                </div>
+                            </div>
+
+                            {/* Resultados Section */}
+                            <div className="pt-6 border-t border-slate-100">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="p-6 rounded-2xl bg-amber-50 border border-amber-100">
+                                        <p className="text-sm text-amber-700 font-semibold uppercase">Cera Necessária</p>
+                                        <p className="text-3xl font-black text-amber-900">
+                                            {results.waxMass.toFixed(2)} <span className="text-lg font-normal">g</span>
+                                        </p>
+                                    </div>
+
+                                    <div className="p-6 rounded-2xl bg-rose-50 border border-rose-100">
+                                        <p className="text-sm text-rose-700 font-semibold uppercase">Essência Necessária</p>
+                                        <div className="space-y-1">
+                                            <p className="text-3xl font-black text-rose-900">
+                                                {results.fragranceMass.toFixed(2)} <span className="text-lg font-normal">g</span>
+                                            </p>
+                                            <p className="text-sm text-rose-600 font-medium border-t border-rose-200 pt-1 mt-1">
+                                                Equivale a: <span className="font-bold">{results.fragranceMass.toFixed(2)} ml</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Aviso */}
+                            <div className="bg-amber-100 border-l-4 border-amber-500 p-4 rounded-r-xl flex gap-3">
+                                <Icon name="alert-triangle" className="text-amber-600 shrink-0" />
+                                <p className="text-sm text-amber-800 font-medium">
+                                    Não ultrapasse o percentual máximo recomendado pelo fabricante da essência.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
